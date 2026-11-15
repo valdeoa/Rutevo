@@ -56,7 +56,27 @@ a{color:#2563EB;text-decoration:none}
 a:hover{color:#1d4ed8}
 input::placeholder{color:#9aa4b8}
 ::selection{background:#dbe7fd}
-</style><title>Incidencias · Rutevo</title></head>
+</style><title>Incidencias · Rutevo</title>
+<!-- rt-pwa -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0E1F3D">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="application-name" content="Rutevo">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rutevo">
+<meta property="og:title" content="Rutevo · OMS para operadores logísticos">
+<meta property="og:description" content="Un solo motor para procesar pedidos, seguir su estado en tiempo real y escalar tu operativa, sin ampliar equipo.">
+<meta property="og:image" content="https://rutevo.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rutevo · OMS para operadores logísticos">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rutevo · OMS para operadores logísticos">
+<meta name="twitter:description" content="Un solo motor para procesar pedidos, seguir su estado en tiempo real y escalar tu operativa, sin ampliar equipo.">
+<meta name="twitter:image" content="https://rutevo.app/og.png">
+<!-- /rt-pwa -->
+</head>
 <body>
 <div id="dc-root"><div class="sc-host"><div style="display: grid; grid-template-columns: 252px minmax(0px, 1fr); min-height: 100vh; font-family: &quot;Hanken Grotesk&quot;, system-ui, sans-serif; font-size: 14px; line-height: 1.5; color: rgb(19, 32, 56); background: rgb(245, 246, 248);">
 
@@ -758,4 +778,37 @@ input::placeholder{color:#9aa4b8}
   await load();
 })();
 </script>
+<!-- rt-install -->
+<script id="rt-install">
+/* boton "Instalar app": solo aparece si el navegador confirma que la app es instalable.
+   Bloque independiente; no toca rt-guard ni la logica de sesion. */
+(function(){
+  var prompt_=null, btn=null;
+  function instalada(){
+    try{ return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true; }
+    catch(e){ return false; }
+  }
+  function quitar(){ if(btn&&btn.parentNode) btn.parentNode.removeChild(btn); btn=null; }
+  function poner(){
+    if(btn||instalada()) return;
+    var h=document.querySelector('header'); if(!h) return;
+    btn=document.createElement('button');
+    btn.id='rt-install-btn'; btn.type='button';
+    btn.title='Instalar Rutevo como aplicación de escritorio';
+    btn.style.cssText='height: 37px; border-radius: 5px; border: 1px solid rgb(221, 225, 233); background: rgb(255, 255, 255); color: rgb(19, 32, 56); display: inline-flex; align-items: center; gap: 7px; padding: 0px 13px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;';
+    btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg><span>Instalar app</span>';
+    btn.addEventListener('click',function(){
+      if(!prompt_) return;
+      var e=prompt_; prompt_=null; quitar();
+      try{ e.prompt(); }catch(err){}
+    });
+    var ini=document.getElementById('rt-uinit');
+    var caja=ini?ini.parentNode:null;
+    if(caja&&caja.parentNode===h) h.insertBefore(btn,caja); else h.appendChild(btn);
+  }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); prompt_=e; poner(); });
+  window.addEventListener('appinstalled',function(){ prompt_=null; quitar(); });
+})();
+</script>
+<!-- /rt-install -->
 </body></html>
