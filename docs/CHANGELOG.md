@@ -2,6 +2,75 @@
 
 Registro de cambios de Rutevo. La entrada más reciente va siempre arriba.
 
+## 2026-11-15 — El manifest se sirve como `application/manifest+json`
+
+Cierra el punto que la entrada de abajo dejaba abierto.
+
+### Qué se pidió
+
+Añadir un `_headers` para que `/manifest.webmanifest` deje de servirse como
+`application/octet-stream`.
+
+### Qué cambió
+
+Commit `9669dbc`, 1 fichero, +6.
+
+- `_headers` (nuevo, el primero del repo): una sola regla, acotada a
+  `/manifest.webmanifest`, que fija `Content-Type: application/manifest+json`.
+
+### Qué se verificó y con qué comando
+
+- **Deploy** — Netlify `6af9daabd70f538defd5c28f`, `state: ready`,
+  `context: production`, `commit_ref: 9669dbc2…`, 4 s, con **"1 header rule
+  processed · All header rules deployed without errors"** y las 3 reglas de
+  redirect igual de intactas.
+- **Cabecera real** — `curl -D -` sobre `https://rutevo.app/manifest.webmanifest`
+  → `Content-Type: application/manifest+json` (antes, `application/octet-stream`).
+- **Sin daños colaterales** — `curl` sobre `/`, `/login`, `/agenda`, `/og.png`,
+  `/icon-512.png`: tipos sin cambios (`text/html`, `image/png`).
+  `/ruta-inexistente-xyz` → **404 real**.
+- **Instalabilidad intacta** — Chrome DevTools sobre `https://rutevo.app/login`:
+  `beforeinstallprompt: true`, `serviceWorkers: 0`, manifest parsea.
+- **Invariante** — `bash scripts/check-wire.sh` → **VERDE, exit 0**.
+
+### Qué NO se hizo
+
+- El `_headers` **solo** declara el tipo del manifest: ni cabeceras de caché, ni de
+  seguridad, ni reglas para otras rutas.
+- Sigue sin tocarse `_redirects`, `rt-guard`, el wire `rt-*` ni la lógica de
+  sesión. No se creó `netlify.toml`.
+
+### Decisiones
+
+- `application/manifest+json` **sin** parámetro `charset`: el manifest es UTF-8 por
+  especificación y ese parámetro no está registrado para el tipo.
+- Entrada nueva en lugar de reescribir la anterior: aquella era cierta para su
+  commit, y el changelog no se reescribe hacia atrás.
+
+### Qué queda abierto
+
+Lo mismo que la entrada de abajo **menos** el `Content-Type`, ya cerrado:
+
+- `rt-pwa` y `rt-install` se inyectan en sesión igual que `rt-guard`, y no hay
+  generador versionado: **correr `bash scripts/check-wire.sh` tras regenerar
+  cualquier HTML y antes de commitear**.
+- Flujo en standalone (instalar → cerrar y reabrir → sesión caducada → nuevo
+  deploy), pendiente de Alberto, en Chrome y en Edge.
+- Edge sigue sin medirse.
+- Aviso preexistente `Multiple GoTrueClient instances detected`.
+- Móvil.
+
+### Estado del repo
+
+`main` = `9669dbc` más el commit de esta entrada, desplegado y verificado en
+producción. Árbol limpio.
+
+### Reversión
+
+Borrar `_headers` y desplegar: el manifest vuelve a `application/octet-stream` y la
+instalación sigue funcionando igual (está medido que Chrome lo parsea de las dos
+formas).
+
 ## 2026-11-15 — PWA instalable en escritorio (sin service worker)
 
 ### Qué se pidió
