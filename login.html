@@ -27,11 +27,6 @@
   .btn:hover{background:#0a1830}
   .btn:disabled{opacity:.6;cursor:default}
   .err{font-size:13px;color:var(--red);margin-bottom:14px;display:none}
-  .demo{margin-top:22px;padding-top:18px;border-top:1px solid #eef2f7}
-  .demo p{font-size:11.5px;color:#9aa4b8;margin-bottom:8px}
-  .demo .row{display:flex;gap:8px}
-  .demo button{flex:1;font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px;cursor:pointer}
-  .demo button:hover{border-color:#cfd5e0;color:var(--ink)}
 </style>
 <!-- rt-pwa -->
 <link rel="manifest" href="/manifest.webmanifest">
@@ -67,13 +62,6 @@
       <div class="field"><label>Contraseña</label><input id="pass" type="password" autocomplete="current-password" placeholder="••••••••" required></div>
       <button class="btn" id="btn" type="submit">Entrar</button>
     </form>
-    <div class="demo">
-      <p>Accesos demo (pruebas):</p>
-      <div class="row">
-        <button data-u="demo.hcl@rutevo.app">HCL Express</button>
-        <button data-u="demo.acme@rutevo.app">ACME 3PL</button>
-      </div>
-    </div>
   </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -99,7 +87,6 @@ $('f').addEventListener('submit',async e=>{
   if(error){ er.textContent=/invalid|credential|password/i.test(error.message||'')?'Email o contraseña incorrectos.':'No se pudo entrar. Inténtalo de nuevo.'; er.style.display='block'; return; }
   location.replace('/agenda');
 });
-document.querySelectorAll('.demo button').forEach(x=>x.addEventListener('click',()=>{ $('email').value=x.dataset.u; $('pass').value='Rutevo2026!'; }));
 </script>
 </body>
 </html>

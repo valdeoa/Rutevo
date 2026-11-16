@@ -1,6 +1,12 @@
-# Netlify no reconoce la extension .webmanifest y lo sirve como
-# application/octet-stream. Chrome lo parsea igual, pero el tipo correcto
-# segun la especificacion de Web App Manifest es application/manifest+json.
-# Regla unica y acotada a ese fichero: no toca ninguna otra ruta.
+# Cabeceras estandar para todas las rutas.
+/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Netlify no reconoce la extension .webmanifest: se declara su tipo
+# (application/manifest+json, segun la especificacion de Web App Manifest).
 /manifest.webmanifest
   Content-Type: application/manifest+json
