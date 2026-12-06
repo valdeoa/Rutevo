@@ -70,7 +70,7 @@ let db=null;
 async function conectar(){
   let n=0; while(!window.supabase && n++<200){ await new Promise(r=>setTimeout(r,25)); }
   if(!window.supabase){
-    const er=$('err'); if(er){ er.textContent='No se pudo cargar el servicio de acceso. Revisa tu conexión y recarga.'; er.style.display='block'; }
+    const er=$('err'); if(er){ er.style.color=''; er.textContent='No se pudo cargar el servicio de acceso. Revisa tu conexión y recarga.'; er.style.display='block'; }
     const b=$('btn'); if(b){ b.disabled=true; b.style.opacity='0.6'; }
     return null;
   }
@@ -78,9 +78,11 @@ async function conectar(){
   return db;
 }
 const listo=conectar();
+/* llegada desde una pagina de la app con la sesion caducada */
+try{ if(new URLSearchParams(location.search).get('motivo')==='sesion'){ const er=$('err'); er.textContent='Tu sesión ha caducado. Vuelve a entrar.'; er.style.color='#3a465f'; er.style.display='block'; } }catch(e){}
 (async()=>{ if(!(await listo)) return; try{ const {data:{session}}=await db.auth.getSession(); if(session) location.replace('/agenda'); }catch(e){} })();
 $('f').addEventListener('submit',async e=>{
-  e.preventDefault(); const b=$('btn'), er=$('err'); er.style.display='none'; b.disabled=true; b.textContent='Entrando…';
+  e.preventDefault(); const b=$('btn'), er=$('err'); er.style.display='none'; er.style.color=''; b.disabled=true; b.textContent='Entrando…';
   if(!(await listo)){ b.disabled=false; b.textContent='Entrar'; return; }
   const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
   b.disabled=false; b.textContent='Entrar';

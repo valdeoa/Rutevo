@@ -421,6 +421,15 @@ select{font:inherit;color:inherit}
       try{ sessionStorage.setItem('rt-jwt-reload','1'); }catch(e){}
       setTimeout(function(){ try{ location.reload(); }catch(e){} },1200);
     }
+
+    /* --- 42501 sin sesion = sesion caducada: al login con un aviso claro --- */
+    function esSinPermiso(r){ return !!(r&&r.error&&String(r.error.code||'')==='42501'); }
+    let saliendo=false;
+    function caducada(){
+      if(saliendo) return; saliendo=true;
+      banner('Tu sesión ha caducado. Te llevamos a la pantalla de acceso…');
+      setTimeout(function(){ try{ location.replace('/login?motivo=sesion'); }catch(e){} },1500);
+    }
     try{ if(sessionStorage.getItem('rt-jwt-reload')==='1') setTimeout(function(){ try{ sessionStorage.removeItem('rt-jwt-reload'); }catch(e){} },8000); }catch(e){}
 
     /* --- envoltorio: reintenta UNA vez tras refrescar la sesion --- */
@@ -440,13 +449,22 @@ select{font:inherit;color:inherit}
             calls.forEach(function(c){ if(typeof q[c[0]]==='function') q=q[c[0]].apply(q,c[1]); });
             return q;
           }
+          /* 42501: sin sesion -> caducada; con sesion -> un reintento (si sigue, es un permiso real) */
+          function trasSinPermiso(){
+            return Promise.resolve(db.auth.getSession()).catch(function(){return null;}).then(function(s){
+              if(!(s&&s.data&&s.data.session)){ caducada(); return {data:[],error:null,count:0,__rtSession:true}; }
+              return Promise.resolve(build());
+            });
+          }
           p.then=function(onOk,onErr){
             return Promise.resolve(build()).then(function(r){
+              if(esSinPermiso(r)) return trasSinPermiso();
               if(!r||!r.error||!isAuthErr(r.error)) return r;
               /* el token fue rechazado antes de tocar la tabla: refrescar y repetir */
               banner('Actualizando sesión…');
               return Promise.resolve(db.auth.refreshSession()).catch(function(){return null;}).then(function(){
                 return Promise.resolve(build()).then(function(r2){
+                  if(esSinPermiso(r2)){ banner(null); return trasSinPermiso(); }
                   if(r2&&r2.error&&isAuthErr(r2.error)){
                     /* sigue fallando: ni un mensaje crudo, aviso + recarga */
                     reloadOnce();
@@ -465,10 +483,11 @@ select{font:inherit;color:inherit}
       };
     }
 
-    let session=null;
+    let session=null, habia=false;
+    try{ habia=!!localStorage.getItem('sb-bcfeawgxswvtlklrkzii-auth-token'); }catch(e){}
     try{ const s=await raw.auth.getSession(); session=s&&s.data&&s.data.session; }
     catch(e){ sinSesion('No se pudo comprobar la sesión.','Comprueba tu conexión y vuelve a intentarlo.'); return; }
-    if(!session){ location.replace("/login"); return; }
+    if(!session){ location.replace(habia?"/login?motivo=sesion":"/login"); return; }
     window.__rtwrap=wrap;
     window.__db=wrap(raw);
   }catch(e){}
